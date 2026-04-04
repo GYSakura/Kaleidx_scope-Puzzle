@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>你能找到他吗？</title>
+  <link rel="icon" type="image/png" href="resources/logo.png">
+  <link rel="stylesheet" href="style/HfszKnsi.css">
+</head>
+<body>
+  <canvas id="particle-canvas"></canvas>
+  <div class="ambient ambient-1"></div>
+  <div class="ambient ambient-2"></div>
+  <div class="vignette"></div>
+  <div class="entry-overlay" id="entry-overlay"></div>
+  <div class="scene" id="scene">
+    <h1 class="scene-title" id="scene-title">你能找到前进的路吗？</h1>
+    <div class="paper-stack" id="paper-stack">
+      <div class="stack-sheet"></div>
+      <div class="stack-sheet"></div>
+      <div class="stack-sheet"></div>
+      <div class="stack-sheet"></div>
+      <div class="stack-sheet"></div>
+    </div>
+    <div class="paper-area" id="paper-area">
+      <div class="paper" id="paper">
+        <div class="paper-text" id="paper-text"></div>
+      </div>
+    </div>
+    <div class="trash-bin" id="trash-bin">
+      <div class="trash-body"></div>
+      <div class="trash-lid"></div>
+    </div>
+    <div class="toolbox" id="toolbox">
+      <div class="toolbox-body">
+        <div class="toolbox-lid" id="toolbox-lid"></div>
+        <div class="tools-tray" id="tools-tray">
+          <div class="tool" id="tool-hammer" data-tool="hammer">
+            <svg viewBox="0 0 64 64" class="tool-icon">
+              <rect x="29" y="18" width="6" height="30" rx="1" fill="#b8860b"/>
+              <rect x="29" y="44" width="6" height="10" rx="1" fill="#a0522d"/>
+              <rect x="16" y="6" width="32" height="16" rx="3" fill="#777"/>
+              <rect x="16" y="6" width="32" height="9" rx="2" fill="#999"/>
+              <rect x="16" y="6" width="32" height="4" rx="2" fill="#aaa" opacity="0.6"/>
+            </svg>
+            <span class="tool-label">锤子</span>
+          </div>
+          <div class="tool" id="tool-knife" data-tool="knife">
+            <svg viewBox="0 0 64 64" class="tool-icon">
+              <defs><linearGradient id="blade-grad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#d0d0d0"/><stop offset="40%" stop-color="#e8e8e8"/><stop offset="100%" stop-color="#b0b0b0"/></linearGradient></defs>
+              <rect x="10" y="6" width="34" height="28" rx="2" fill="url(#blade-grad)"/>
+              <rect x="10" y="32" width="34" height="2" rx="0" fill="#aaa"/>
+              <path d="M44 6 L44 34 Q48 34 48 30 L48 10 Q48 6 44 6 Z" fill="#c0c0c0"/>
+              <rect x="14" y="34" width="12" height="20" rx="2" fill="#8B4513"/>
+              <rect x="14" y="34" width="12" height="3" rx="1" fill="#a0a0a0"/>
+              <line x1="10" y1="32" x2="44" y2="32" stroke="#999" stroke-width="1"/>
+            </svg>
+            <span class="tool-label">菜刀</span>
+          </div>
+          <div class="tool" id="tool-water" data-tool="water">
+            <svg viewBox="0 0 64 64" class="tool-icon">
+              <defs><linearGradient id="bottle-grad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="rgba(140,170,220,0.7)"/><stop offset="50%" stop-color="rgba(180,200,240,0.5)"/><stop offset="100%" stop-color="rgba(120,150,200,0.7)"/></linearGradient></defs>
+              <ellipse cx="32" cy="44" rx="14" ry="16" fill="url(#bottle-grad)" stroke="rgba(100,130,180,0.6)" stroke-width="0.8"/>
+              <rect x="27" y="24" width="10" height="8" rx="1" fill="rgba(100,130,180,0.8)"/>
+              <rect x="26" y="22" width="12" height="4" rx="1" fill="rgba(80,110,160,0.9)"/>
+              <path d="M27 26 L20 20 L20 17 L15 17 L15 15 L20 15 L22 13 L26 13 L26 17 L22 17 L22 20 L27 24" fill="#eee" stroke="#ccc" stroke-width="0.5"/>
+              <path d="M15 15 L10 13" stroke="rgba(100,130,180,0.8)" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M33 28 C33 28 35 30 35 44" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+            </svg>
+            <span class="tool-label">喷水壶</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="feedback-text" id="feedback-text"></div>
+  </div>
+  <div class="hammer-cursor" id="hammer-cursor"></div>
+  <div class="knife-cursor" id="knife-cursor"></div>
+  <div class="water-cursor" id="water-cursor"></div>
+  <canvas id="spray-canvas"></canvas>
+  <script src="script/HfszKnsi.js"></script>
+</body>
+</html>
