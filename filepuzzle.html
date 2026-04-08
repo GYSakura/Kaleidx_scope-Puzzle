@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kaleidx Scope Puzzle</title>
+  <title>1 file = 3 files</title>
   <link rel="icon" type="image/png" href="resources/logo.png">
   <link rel="stylesheet" href="style/Knqjuzeeqj.css">
 </head>
@@ -17,8 +17,8 @@
     <div class="download-section">
       <h2 class="section-title">Secret File</h2>
       <p class="section-desc">点击下方按钮获取文件</p>
-      <div class="crt-frame" id="download-btn">
-        <div class="crt-screen">
+      <div class="crt-frame locked" id="download-btn">
+        <div class="crt-screen locked" id="download-screen">
           <canvas id="snow-canvas"></canvas>
           <div class="retro-bg">
             <div class="retro-grid"></div>
@@ -45,12 +45,75 @@
             <div class="retro-counter">VISITORS: 000,042</div>
             <div class="retro-construction"></div>
           </div>
-          <span class="download-label">CLICK HERE TO DOWNLOAD</span>
+          <div class="disconnect-overlay" id="disconnect-overlay">
+            <div class="disconnect-status">SIGNAL LOST</div>
+            <div class="disconnect-sub">DOWNLOAD CHANNEL OFFLINE</div>
+          </div>
+          <span class="download-label" id="download-label">SERVER DISCONNECT</span>
           <div class="crt-scanlines"></div>
           <div class="crt-scan-beam"></div>
         </div>
       </div>
       <div class="download-toast" id="download-toast"></div>
+    </div>
+  </div>
+  <div class="game-modal" id="game-modal" aria-hidden="true">
+    <div class="game-dialog" role="dialog" aria-modal="true" aria-labelledby="game-title">
+      <button class="game-close" id="game-close" type="button" aria-label="关闭小游戏窗口">×</button>
+      <div class="tv-poweroff" id="tv-poweroff" aria-hidden="true">
+        <div class="tv-poweroff-text">FILE RESTORED.</div>
+        <div class="tv-poweroff-line"></div>
+      </div>
+      <p class="game-kicker">DOWNLOAD RECOVERY PROTOCOL</p>
+      <h2 class="game-title" id="game-title">服务器-恢复协议</h2>
+      <div class="game-progress" id="game-progress">
+        <div class="game-progress-step active" data-step="1">STEP 1</div>
+        <div class="game-progress-step" data-step="2">STEP 2</div>
+        <div class="game-progress-step" data-step="3">STEP 3</div>
+      </div>
+      <div class="game-stage-list">
+        <section class="game-stage active" data-stage="1">
+          <h3>步骤 1：找回数据头</h3>
+          <div class="stage-intro active" data-intro="1">
+            <p>与下载服务器的连接已经断开，现在需要你来恢复数据！</p>
+            <button class="game-stage-btn" type="button" data-start-stage="1">开始步骤 1</button>
+          </div>
+          <div class="shell-game" id="shell-game">
+            <div class="shell-status" id="shell-status">点击“开始洗牌”开始第一关。</div>
+            <div class="shell-board" id="shell-board">
+              <button class="shell-box" data-box="0" type="button"><span class="shell-lid"></span><span class="shell-data">DATA</span></button>
+              <button class="shell-box" data-box="1" type="button"><span class="shell-lid"></span><span class="shell-data">DATA</span></button>
+              <button class="shell-box" data-box="2" type="button"><span class="shell-lid"></span><span class="shell-data">DATA</span></button>
+            </div>
+            <button class="game-stage-btn" id="shell-start" type="button">开始洗牌</button>
+          </div>
+        </section>
+        <section class="game-stage" data-stage="2">
+          <h3>步骤 2：扩充数据链</h3>
+          <div class="stage-intro active" data-intro="2">
+            <p>与下载服务器的连接已经断开，现在需要你来恢复数据！</p>
+            <button class="game-stage-btn" type="button" data-start-stage="2">开始步骤 2</button>
+          </div>
+          <div class="arcade-panel">
+            <div class="arcade-status" id="snake-status">点击开始运行数据流。</div>
+            <canvas class="arcade-canvas" id="snake-canvas" width="420" height="252"></canvas>
+            <button class="game-stage-btn" id="snake-start" type="button">开始运行</button>
+          </div>
+        </section>
+        <section class="game-stage" data-stage="3">
+          <h3>步骤 3：突围防火墙</h3>
+          <div class="stage-intro active" data-intro="3">
+            <p>与下载服务器的连接已经断开，现在需要你来恢复数据！</p>
+            <button class="game-stage-btn" type="button" data-start-stage="3">开始步骤 3</button>
+          </div>
+          <div class="arcade-panel">
+            <div class="arcade-status" id="pong-status">点击开始数据对撞。</div>
+            <canvas class="arcade-canvas pong-canvas" id="pong-canvas" width="420" height="252"></canvas>
+            <button class="game-stage-btn" id="pong-start" type="button">开始对撞</button>
+          </div>
+        </section>
+      </div>
+      <div class="game-result" id="game-result">下载尚未解锁。</div>
     </div>
   </div>
   <script src="script/Knqjuzeeqj.js"></script>

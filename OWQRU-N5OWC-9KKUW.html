@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>FINAL PAGE</title>
+  <link rel="icon" type="image/png" href="resources/logo.png">
+  <link rel="stylesheet" href="style/TBVWZ-S5TBH-9PPZB.css">
+</head>
+<body>
+  <canvas id="particle-canvas"></canvas>
+  <div class="ambient ambient-1"></div>
+  <div class="ambient ambient-2"></div>
+  <div class="ambient ambient-3"></div>
+  <div class="vignette"></div>
+  <div class="bg-text" id="bg-text">点亮蜡烛、许下心愿、获取礼物</div>
+  <div class="greeting" id="greeting"><div class="greeting-text" id="greeting-text">恭喜你来到了终点<br>祝你生日快乐！</div></div>
+  <canvas id="candle-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+  <div class="disco-ball" id="disco-ball">
+    <div class="disco-string"></div>
+    <div class="disco-sphere"></div>
+    <div class="disco-rays"></div>
+  </div>
+  <div class="ticket-stage" id="ticket-stage">
+    <div class="ticket-card" id="ticket-card">
+      <div class="ticket-face ticket-front">
+        <img src="resources/ticket_front.png" alt="Ticket Front" draggable="false">
+      </div>
+      <div class="ticket-face ticket-back">
+        <img src="resources/ticket_back.png" alt="Ticket Back" draggable="false">
+        <button class="ticket-secret-trigger" id="ticket-secret-trigger" type="button" aria-label="打开刮刮卡窗口"></button>
+      </div>
+    </div>
+  </div>
+  <div class="scratch-modal" id="scratch-modal" aria-hidden="true">
+    <div class="scratch-dialog" role="dialog" aria-modal="true" aria-labelledby="scratch-title">
+      <button class="scratch-close" id="scratch-close" type="button" aria-label="关闭窗口">×</button>
+      <p class="scratch-kicker">MYSTERY CDKEY</p>
+      <h2 class="scratch-title" id="scratch-title">刮开看看</h2>
+      <p class="scratch-note">按住鼠标拖动，刮开上层涂层即可查看内容。</p>
+      <div class="scratch-card-shell">
+        <div class="scratch-reveal">
+          <span class="scratch-reveal-copy">yt wjlnxyjw dtzw uwtizhy bnym xyjfr fsi fii ny yt dtzw xyjfr qngwfwd, jsyjw ymj uwtizhy htij inxywngzyji bnym f wjyfnq hi/iai tw tymjw xyjfr uwtizhy htij fgtaj. hqnhp 'htsynszj' yt htsynszj.</span>
+          <strong>OWQRU-N5OWC-9KKUW</strong>
+        </div>
+        <button class="scratch-key-button" id="scratch-key-button" type="button" aria-label="打开硬核解码器">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="20" cy="32" r="11"></circle>
+            <path d="M29 32h23v6h-5v6h-6v-6h-5v-6z"></path>
+            <circle cx="20" cy="32" r="4.5" class="key-hole"></circle>
+          </svg>
+        </button>
+        <canvas class="scratch-canvas" id="scratch-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="decoder-modal" id="decoder-modal" aria-hidden="true">
+    <div class="decoder-dialog" role="dialog" aria-modal="true" aria-labelledby="decoder-title">
+      <button class="decoder-close" id="decoder-close" type="button" aria-label="关闭硬核解码器">×</button>
+      <div class="decoder-shell">
+        <section class="decoder-screen-panel">
+          <div class="decoder-screen-frame">
+            <div class="decoder-screen-header">
+              <span>HARDCORE DECODER</span>
+              <span class="decoder-led"></span>
+            </div>
+            <div class="decoder-screen">
+              <canvas class="decoder-noise-canvas" id="decoder-noise-canvas" aria-hidden="true"></canvas>
+              <pre class="decoder-screen-text" id="decoder-screen-text"></pre>
+            </div>
+          </div>
+        </section>
+        <section class="decoder-control-panel">
+          <p class="decoder-kicker">硬核解码器</p>
+          <h2 class="decoder-title" id="decoder-title">CRT Caesor Rig</h2>
+          <div class="decoder-knob-panel">
+            <div class="decoder-knob-wrap">
+              <button class="decoder-knob-option" type="button" data-shift="2" style="--x:50%;--y:2%;">2</button>
+              <button class="decoder-knob-option" type="button" data-shift="3" style="--x:83%;--y:16%;">3</button>
+              <button class="decoder-knob-option" type="button" data-shift="4" style="--x:97%;--y:50%;">4</button>
+              <button class="decoder-knob-option" type="button" data-shift="5" style="--x:83%;--y:84%;">5</button>
+              <button class="decoder-knob-option" type="button" data-shift="6" style="--x:50%;--y:98%;">6</button>
+              <button class="decoder-knob-option" type="button" data-shift="7" style="--x:17%;--y:84%;">7</button>
+              <button class="decoder-knob-option" type="button" data-shift="8" style="--x:3%;--y:50%;">8</button>
+              <button class="decoder-knob" id="decoder-knob" type="button" aria-label="破解旋钮"></button>
+            </div>
+          </div>
+          <button class="decoder-fire" id="decoder-fire" type="button" aria-label="发炮">
+            <span class="decoder-fire-ring">
+              <span class="decoder-fire-core">
+                <span class="decoder-fire-text">发炮</span>
+              </span>
+            </span>
+          </button>
+        </section>
+      </div>
+    </div>
+  </div>
+  <div class="lighter-cursor" id="lighter-cursor"></div>
+  <script src="script/TBVWZ-S5TBH-9PPZB.js"></script>
+</body>
+</html>
