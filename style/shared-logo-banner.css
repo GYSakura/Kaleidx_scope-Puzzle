@@ -1,0 +1,73 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap');
+
+.shared-top-brand {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(34vw, 220px);
+  aspect-ratio: 1;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0;
+  animation: shared-brand-fade-in 1.2s ease-out 0.2s forwards;
+}
+
+.shared-top-brand::after {
+  content: '';
+  position: absolute;
+  inset: 20% 20%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(155, 109, 255, 0.18) 0%, rgba(155, 109, 255, 0.03) 48%, rgba(155, 109, 255, 0) 75%);
+  filter: blur(12px);
+}
+
+.shared-top-brand-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.shared-top-brand-logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(54px, 7vw, 86px);
+  height: auto;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 18px rgba(155, 109, 255, 0.52)) drop-shadow(0 0 36px rgba(109, 139, 255, 0.22));
+  animation: shared-logo-float 6s ease-in-out infinite;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@keyframes shared-brand-fade-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@keyframes shared-logo-float {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) translateY(0);
+  }
+
+  50% {
+    transform: translate(-50%, -50%) translateY(-6px);
+  }
+}
+
+@media (max-width: 768px) {
+  .shared-top-brand {
+    top: 12px;
+    width: min(42vw, 180px);
+  }
+}

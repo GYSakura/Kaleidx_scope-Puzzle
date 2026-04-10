@@ -6,6 +6,7 @@
   <title>你能找到他吗？</title>
   <link rel="icon" type="image/png" href="resources/logo.png">
   <link rel="stylesheet" href="style/HfszKnsi.css">
+  <link rel="stylesheet" href="style/shared-logo-banner.css">
 </head>
 <body>
   <canvas id="particle-canvas"></canvas>
@@ -13,6 +14,10 @@
   <div class="ambient ambient-2"></div>
   <div class="vignette"></div>
   <div class="entry-overlay" id="entry-overlay"></div>
+  <div class="shared-top-brand" aria-hidden="true">
+    <canvas class="shared-top-brand-canvas"></canvas>
+    <img class="shared-top-brand-logo" src="resources/logo.png" alt="">
+  </div>
   <div class="scene" id="scene">
     <h1 class="scene-title" id="scene-title">你能找到前进的路吗？</h1>
     <div class="paper-stack" id="paper-stack">
@@ -82,5 +87,6 @@
   <div class="lighter-cursor" id="lighter-cursor"></div>
   <canvas id="spray-canvas"></canvas>
   <script src="script/HfszKnsi.js"></script>
+  <script src="script/shared-logo-banner.js"></script>
 </body>
 </html>

@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>1 file = 3 files</title>
+  <title>KaleidxScope_FilePuzzle  _____-_____-_____-</title>
   <link rel="icon" type="image/png" href="resources/logo.png">
   <link rel="stylesheet" href="style/Knqjuzeeqj.css">
+  <link rel="stylesheet" href="style/shared-logo-banner.css">
 </head>
 <body>
   <canvas id="particle-canvas"></canvas>
@@ -13,6 +14,10 @@
   <div class="ambient ambient-2"></div>
   <div class="vignette"></div>
   <canvas id="star-canvas"></canvas>
+  <div class="shared-top-brand" aria-hidden="true">
+    <canvas class="shared-top-brand-canvas"></canvas>
+    <img class="shared-top-brand-logo" src="resources/logo.png" alt="">
+  </div>
   <div class="main-content" id="main-content">
     <div class="download-section">
       <h2 class="section-title">Secret File</h2>
@@ -50,6 +55,7 @@
             <div class="disconnect-sub">DOWNLOAD CHANNEL OFFLINE</div>
           </div>
           <span class="download-label" id="download-label">SERVER DISCONNECT</span>
+          <div class="icon-stream" id="icon-stream" aria-hidden="true"></div>
           <div class="crt-scanlines"></div>
           <div class="crt-scan-beam"></div>
         </div>
@@ -117,5 +123,6 @@
     </div>
   </div>
   <script src="script/Knqjuzeeqj.js"></script>
+  <script src="script/shared-logo-banner.js"></script>
 </body>
 </html>

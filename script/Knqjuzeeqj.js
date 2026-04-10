@@ -16,10 +16,12 @@ const snowCanvas=document.getElementById('snow-canvas');const snowCtx=snowCanvas
 const downloadBtn=document.getElementById('download-btn');
 const downloadScreen=document.getElementById('download-screen');
 const downloadLabel=document.getElementById('download-label');
+const iconStream=document.getElementById('icon-stream');
 const gameModal=document.getElementById('game-modal');
 const gameClose=document.getElementById('game-close');
 const gameResult=document.getElementById('game-result');
 const tvPoweroff=document.getElementById('tv-poweroff');
+const sectionDesc=document.querySelector('.section-desc');
 const gameStages=[...document.querySelectorAll('.game-stage')];
 const gameProgressSteps=[...document.querySelectorAll('.game-progress-step')];
 const stageIntroPanels=[...document.querySelectorAll('.stage-intro')];
@@ -40,6 +42,15 @@ const pongStart=document.getElementById('pong-start');
 let downloadUnlocked=false;let currentGameStage=1;
 let shellSecretBox=null;let shellLocked=true;let shellShuffling=false;let shellShuffleTimer=null;
 let snakeGame=null;let pongGame=null;let audioCtx=null;let lastFrame=0;
+let downloadTriggered=false;let iconCycleStarted=false;let iconSpawnTimer=null;
+const recoveredZipPath='resources/src/recoverd_file.zip';
+const iconGroups=[
+  ['resources/icons/1/1.png','resources/icons/1/2.png','resources/icons/1/3.png'],
+  ['resources/icons/2/1.png','resources/icons/2/2.png','resources/icons/2/3.png'],
+  ['resources/icons/3/1.png','resources/icons/3/2.png','resources/icons/3/3.png','resources/icons/3/4.png'],
+  ['resources/icons/4/下载.png']
+];
+const wait=(ms)=>new Promise(resolve=>setTimeout(resolve,ms));
 function resizeSnowCanvas(){const scr=document.querySelector('.crt-screen');if(!scr)return;snowCanvas.width=scr.offsetWidth;snowCanvas.height=scr.offsetHeight}
 resizeSnowCanvas();window.addEventListener('resize',resizeSnowCanvas);
 function showShellSecret(){shellBoxes.forEach(box=>box.classList.toggle('revealed',box===shellSecretBox))}
@@ -115,10 +126,80 @@ function setGameStage(stage){currentGameStage=Math.max(1,Math.min(3,stage));game
 function openGameModal(){gameModal.classList.add('visible');gameModal.setAttribute('aria-hidden','false');setGameStage(currentGameStage)}
 function closeGameModal(){gameModal.classList.remove('visible');gameModal.setAttribute('aria-hidden','true')}
 function unlockDownload(){downloadUnlocked=true;downloadBtn.classList.remove('locked');downloadScreen.classList.remove('locked');downloadLabel.textContent='CLICK HERE TO DOWNLOAD';setGameStage(3);gameResult.textContent='服务器已恢复，下载功能已解锁。';closeGameModalWithPoweroff()}
+function initializeDownloadScreen(){downloadUnlocked=true;downloadBtn.classList.remove('locked');downloadScreen.classList.remove('locked');downloadLabel.textContent='CLICK HERE TO DOWNLOAD';if(sectionDesc)sectionDesc.textContent='点击屏幕下载已恢复的文件';}
+function triggerRecoveredFileDownload(){
+  const link=document.createElement('a');
+  link.href=recoveredZipPath;
+  link.download='recoverd_file.zip';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+function getIconSpawnStyle(groupIndex,indexInGroup){
+  const rect=downloadScreen.getBoundingClientRect();
+  const width=Math.max(rect.width,480);
+  const height=Math.max(rect.height,260);
+  const size=groupIndex===3?84+Math.random()*34:62+Math.random()*32;
+  const laneBias=(indexInGroup+1)/(iconGroups[groupIndex].length+1);
+  const fromLeft=Math.random()>0.45;
+  const startX=fromLeft?-size-24:width+24;
+  const startY=Math.max(16,Math.min(height-size-16,height*(0.18+laneBias*0.54)+(Math.random()*32-16)));
+  const driftX=(fromLeft?1:-1)*(width+size*2);
+  const driftY=(Math.random()*110-55)+(groupIndex-1.5)*12;
+  return{
+    size:`${size}px`,
+    startX:`${startX}px`,
+    startY:`${startY}px`,
+    driftX:`${driftX}px`,
+    driftY:`${driftY}px`,
+    duration:`${8.8+Math.random()*3.4}s`,
+    tilt:`${Math.random()*18-9}deg`,
+    opacity:`${0.68+Math.random()*0.2}`
+  };
+}
+function spawnFloatingIcon(src,groupIndex,indexInGroup){
+  if(!iconStream)return;
+  const icon=document.createElement('img');
+  const style=getIconSpawnStyle(groupIndex,indexInGroup);
+  icon.src=src;
+  icon.alt='';
+  icon.className=`floating-icon group-${groupIndex+1}`;
+  icon.style.setProperty('--icon-size',style.size);
+  icon.style.setProperty('--start-x',style.startX);
+  icon.style.setProperty('--start-y',style.startY);
+  icon.style.setProperty('--drift-x',style.driftX);
+  icon.style.setProperty('--drift-y',style.driftY);
+  icon.style.setProperty('--icon-duration',style.duration);
+  icon.style.setProperty('--icon-tilt',style.tilt);
+  icon.style.setProperty('--icon-opacity',style.opacity);
+  iconStream.appendChild(icon);
+  icon.addEventListener('animationend',()=>icon.remove(),{once:true});
+}
+async function playIconCycle(){
+  if(iconCycleStarted)return;
+  iconCycleStarted=true;
+  while(iconCycleStarted){
+    for(let groupIndex=0;groupIndex<iconGroups.length;groupIndex++){
+      const group=iconGroups[groupIndex];
+      for(let i=0;i<group.length;i++){
+        spawnFloatingIcon(group[i],groupIndex,i);
+        await wait(780);
+      }
+      await wait(groupIndex===iconGroups.length-1?2600:1400);
+    }
+    await wait(2100);
+  }
+}
+function activateDownloadedScreen(){
+  downloadScreen.classList.add('downloaded');
+  downloadLabel.setAttribute('aria-hidden','true');
+  if(sectionDesc)sectionDesc.textContent='文件已恢复，屏幕正在解析资源轨迹';
+  if(!iconCycleStarted)playIconCycle();
+}
 function drawSnow(){const w=snowCanvas.width;const h=snowCanvas.height;if(w===0||h===0)return;const imgData=snowCtx.createImageData(w,h);const d=imgData.data;snowFlicker++;const locked=downloadScreen.classList.contains('locked');const burst=Math.random()<(locked?0.06:0.03);const baseAlpha=locked?(110+Math.random()*70):(burst?80+Math.random()*60:20+Math.random()*15);for(let i=0;i<d.length;i+=4){const v=Math.random()*255;const mono=locked?(Math.random()>0.5?235:18):v;d[i]=locked?mono:v*0.7;d[i+1]=locked?mono:v*0.9+10;d[i+2]=locked?mono:v*0.7;d[i+3]=Math.random()*baseAlpha}if(burst){const bandY=Math.floor(Math.random()*h);const bandH=3+Math.floor(Math.random()*8);for(let y=bandY;y<Math.min(bandY+bandH,h);y++){for(let x=0;x<w;x++){const idx=(y*w+x)*4;const shade=locked?(Math.random()>0.5?255:0):(180+Math.random()*75);d[idx]=shade;d[idx+1]=locked?shade:(200+Math.random()*55);d[idx+2]=shade;d[idx+3]=60+Math.random()*120}}}snowCtx.putImageData(imgData,0,0);if(locked){snowCtx.fillStyle='rgba(255,255,255,0.08)';for(let y=0;y<h;y+=3)snowCtx.fillRect(0,y,w,1);snowCtx.fillStyle='rgba(255,255,255,0.12)';snowCtx.fillRect(0,Math.random()*h,w,2)}}
 function animate(ts){const delta=lastFrame?Math.min(40,ts-lastFrame):16;lastFrame=ts;ctx.clearRect(0,0,canvas.width,canvas.height);particles.forEach(p=>{p.update();p.draw()});updateStarText();drawStarText();drawSnow();updateSnake(delta);drawSnake();updatePong(delta);drawPong();requestAnimationFrame(animate)}
 animate();
-downloadBtn.addEventListener('click',()=>{if(!downloadUnlocked){openGameModal();return;}const toast=document.getElementById('download-toast');toast.textContent='\u2713 \u6587\u4ef6\u51c6\u5907\u4e2d\uff0c\u5373\u5c06\u5f00\u59cb\u4e0b\u8f7d...';toast.classList.add('visible');setTimeout(()=>{toast.textContent='\u2713 \u4e0b\u8f7d\u5df2\u5b8c\u6210';setTimeout(()=>{toast.classList.remove('visible')},3000)},2000)});
+downloadBtn.addEventListener('click',()=>{if(!downloadUnlocked)return;const toast=document.getElementById('download-toast');if(!downloadTriggered){downloadTriggered=true;triggerRecoveredFileDownload();toast.textContent='\u2713 \u6587\u4ef6\u5df2\u5f00\u59cb\u4e0b\u8f7d';toast.classList.add('visible');setTimeout(()=>activateDownloadedScreen(),500);setTimeout(()=>{toast.textContent='\u2713 \u8d44\u6e90\u8f68\u8ff9\u5df2\u5c55\u5f00';},1800);setTimeout(()=>{toast.classList.remove('visible')},4200);return;}triggerRecoveredFileDownload();toast.textContent='\u2713 \u91cd\u65b0\u4e0b\u8f7d\u5df2\u5f00\u59cb';toast.classList.add('visible');setTimeout(()=>toast.classList.remove('visible'),2400)});
 gameClose.addEventListener('click',closeGameModal);
 gameModal.addEventListener('click',e=>{if(e.target===gameModal)closeGameModal()});
 stageStartButtons.forEach(btn=>btn.addEventListener('click',()=>handleStageStart(Number(btn.dataset.startStage))));
@@ -134,4 +215,4 @@ document.addEventListener('selectstart',e=>e.preventDefault());
 document.addEventListener('copy',e=>e.preventDefault());
 document.addEventListener('cut',e=>e.preventDefault());
 document.addEventListener('dragstart',e=>e.preventDefault());
-resetShellGame();resetSnakeGame();resetPongGame();
+initializeDownloadScreen();resetShellGame();resetSnakeGame();resetPongGame();
