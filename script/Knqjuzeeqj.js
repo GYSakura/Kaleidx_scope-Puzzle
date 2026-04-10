@@ -6,12 +6,12 @@ resizeCanvas();window.addEventListener('resize',resizeCanvas);
 class Particle{constructor(){this.reset()}reset(){this.x=Math.random()*canvas.width;this.y=Math.random()*canvas.height;this.size=Math.random()*1.8+0.4;this.speedX=(Math.random()-0.5)*0.25;this.speedY=(Math.random()-0.5)*0.25;this.opacity=Math.random()*0.4+0.1;this.targetOpacity=this.opacity;this.life=Math.random()*800+400;this.maxLife=this.life;const r=Math.random();if(r<0.3)this.color='155,109,255';else if(r<0.5)this.color='109,139,255';else this.color='200,200,230'}update(){const dx=this.x-mouse.x,dy=this.y-mouse.y;const dist=Math.sqrt(dx*dx+dy*dy);if(dist<120){const f=(120-dist)/120;this.speedX+=(dx/dist)*f*0.06;this.speedY+=(dy/dist)*f*0.06}this.speedX*=0.99;this.speedY*=0.99;this.x+=this.speedX;this.y+=this.speedY;this.life--;const lr=this.life/this.maxLife;if(lr>0.9)this.opacity=this.targetOpacity*((1-lr)/0.1);else if(lr<0.1)this.opacity=this.targetOpacity*(lr/0.1);if(this.life<=0||this.x<-50||this.x>canvas.width+50||this.y<-50||this.y>canvas.height+50)this.reset()}draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.size,0,Math.PI*2);ctx.fillStyle=`rgba(${this.color},${this.color==='200,200,230'?this.opacity*0.4:this.opacity})`;ctx.fill()}}
 const pCount=Math.min(80,Math.floor((canvas.width*canvas.height)/15000));for(let i=0;i<pCount;i++)particles.push(new Particle());
 document.addEventListener('mousemove',(e)=>{mouse.x=e.clientX;mouse.y=e.clientY});
-let textStars=[];let starPhase='gather';let phaseTimer=0;
+let textStars=[];let starPhase='boot';let phaseTimer=0;let crtIntroPulse=0;let introCompleted=false;
 function getTextPositions(text){const offC=document.createElement('canvas');const offCtx=offC.getContext('2d');const fontSize=Math.min(140,window.innerWidth*0.12);offC.width=window.innerWidth;offC.height=window.innerHeight;offCtx.fillStyle='#fff';offCtx.font=`bold ${fontSize}px "Cinzel Decorative",serif`;offCtx.textAlign='center';offCtx.textBaseline='middle';offCtx.fillText(text,offC.width/2,offC.height/2);const imgData=offCtx.getImageData(0,0,offC.width,offC.height).data;const positions=[];const step=Math.max(2,Math.floor(fontSize/20));for(let y=0;y<offC.height;y+=step){for(let x=0;x<offC.width;x+=step){if(imgData[(y*offC.width+x)*4+3]>128){positions.push({x,y})}}}return positions}
-function initStarText(){const positions=getTextPositions('You Find It!');const count=Math.min(positions.length,2500);const sampled=[];const stride=Math.max(1,Math.floor(positions.length/count));for(let i=0;i<positions.length&&sampled.length<count;i+=stride){sampled.push(positions[i])}textStars=sampled.map(p=>{const angle=Math.random()*Math.PI*2;const dist=300+Math.random()*500;return{tx:p.x,ty:p.y,x:p.x+Math.cos(angle)*dist,y:p.y+Math.sin(angle)*dist,sx:0,sy:0,size:2+Math.random()*3.5,twinkle:Math.random()*Math.PI*2,twinkleSpeed:0.03+Math.random()*0.04,baseOpacity:0.6+Math.random()*0.4,opacity:0,phase:'gather',gathered:false}});starPhase='gather';phaseTimer=0}
-initStarText();window.addEventListener('resize',()=>{initStarText()});
-function updateStarText(){phaseTimer++;if(starPhase==='gather'){let allDone=true;textStars.forEach(s=>{if(!s.gathered){const dx=s.tx-s.x;const dy=s.ty-s.y;const dist=Math.sqrt(dx*dx+dy*dy);if(dist<1){s.x=s.tx;s.y=s.ty;s.gathered=true;s.opacity=s.baseOpacity}else{s.x+=dx*0.04;s.y+=dy*0.04;s.opacity=Math.min(s.baseOpacity,s.opacity+0.02);allDone=false}}s.twinkle+=s.twinkleSpeed});if(allDone){starPhase='hold';phaseTimer=0}}else if(starPhase==='hold'){textStars.forEach(s=>{s.twinkle+=s.twinkleSpeed;s.opacity=s.baseOpacity*(0.7+0.3*Math.sin(s.twinkle))});if(phaseTimer>300){starPhase='scatter';textStars.forEach(s=>{const angle=Math.random()*Math.PI*2;const speed=2+Math.random()*4;s.sx=Math.cos(angle)*speed;s.sy=Math.sin(angle)*speed})}}else if(starPhase==='scatter'){let allGone=true;textStars.forEach(s=>{s.x+=s.sx;s.y+=s.sy;s.sx*=0.99;s.sy*=0.99;s.opacity-=0.012;if(s.opacity>0)allGone=false;else s.opacity=0});if(allGone){starPhase='done';document.getElementById('main-content').classList.add('visible')}}}
-function drawStarText(){if(starPhase==='done')return;sCtx.clearRect(0,0,starCanvas.width,starCanvas.height);textStars.forEach(s=>{if(s.opacity<=0)return;const flicker=0.7+0.3*Math.sin(s.twinkle);const o=s.opacity*flicker;sCtx.save();sCtx.globalAlpha=o;sCtx.fillStyle='#fff';sCtx.beginPath();sCtx.arc(s.x,s.y,s.size*0.5,0,Math.PI*2);sCtx.fill();sCtx.beginPath();sCtx.arc(s.x,s.y,s.size*1.8,0,Math.PI*2);sCtx.fillStyle=`rgba(180,160,255,${o*0.15})`;sCtx.fill();const colors=['155,109,255','200,180,255','109,139,255'];const c=colors[Math.floor(s.twinkle*10)%colors.length];sCtx.beginPath();sCtx.arc(s.x,s.y,s.size*0.3,0,Math.PI*2);sCtx.fillStyle=`rgba(${c},${o*0.8})`;sCtx.fill();sCtx.restore()})}
+function initStarText(){const positions=getTextPositions('You Find It!');const count=Math.min(positions.length,2800);const sampled=[];const stride=Math.max(1,Math.floor(positions.length/count));for(let i=0;i<positions.length&&sampled.length<count;i+=stride){sampled.push(positions[i])}const centerX=window.innerWidth/2;const centerY=window.innerHeight/2;textStars=sampled.map(p=>{const horizontalOffset=(Math.random()-0.5)*window.innerWidth*1.35;const verticalJitter=(Math.random()-0.5)*38;const lineOffset=(Math.random()-0.5)*12;return{tx:p.x,ty:p.y,x:centerX+horizontalOffset,y:centerY+verticalJitter,sx:0,sy:0,size:1.4+Math.random()*2.8,twinkle:Math.random()*Math.PI*2,twinkleSpeed:0.025+Math.random()*0.03,baseOpacity:0.48+Math.random()*0.44,opacity:0,scanOffset:lineOffset,glitch:(Math.random()-0.5)*8,settled:false}});starPhase='boot';phaseTimer=0;crtIntroPulse=0;introCompleted=false}
+initStarText();window.addEventListener('resize',()=>{if(introCompleted)return;initStarText()});
+function updateStarText(){phaseTimer++;crtIntroPulse+=0.045;if(starPhase==='boot'){if(phaseTimer>36){starPhase='scan';phaseTimer=0}}else if(starPhase==='scan'){let settledCount=0;const scanEase=Math.min(1,phaseTimer/88);textStars.forEach(s=>{const dx=s.tx-s.x;const dy=(s.ty+s.scanOffset)-s.y;s.x+=dx*(0.065+scanEase*0.018);s.y+=dy*(0.16+scanEase*0.026);s.twinkle+=s.twinkleSpeed;if(Math.abs(dx)<0.8&&Math.abs(dy)<0.8){s.settled=true;settledCount++;}s.opacity=Math.min(s.baseOpacity+0.18,0.12+scanEase*0.82)});if(settledCount>textStars.length*0.92||phaseTimer>110){starPhase='lock';phaseTimer=0}}else if(starPhase==='lock'){textStars.forEach(s=>{s.twinkle+=s.twinkleSpeed*1.2;s.scanOffset*=0.82;s.glitch*=0.78;s.x+=(s.tx-s.x)*0.11;s.y+=(s.ty-s.y)*0.16;s.opacity=Math.min(1,s.baseOpacity+0.18+Math.sin(crtIntroPulse+s.twinkle)*0.08)});if(phaseTimer>110){starPhase='burst';phaseTimer=0;textStars.forEach(s=>{const angle=Math.atan2(s.ty-window.innerHeight/2,s.tx-window.innerWidth/2)+(Math.random()-0.5)*0.85;const speed=2.8+Math.random()*4.4;s.sx=Math.cos(angle)*speed;s.sy=Math.sin(angle)*speed})}}else if(starPhase==='burst'){let allGone=true;textStars.forEach(s=>{s.twinkle+=s.twinkleSpeed;s.x+=s.sx;s.y+=s.sy;s.sx*=1.012;s.sy*=1.012;s.opacity-=0.015;if(s.opacity>0)allGone=false;else s.opacity=0});if(allGone){starPhase='done';introCompleted=true;document.getElementById('main-content').classList.add('visible')}}}
+function drawStarText(){if(starPhase==='done')return;sCtx.clearRect(0,0,starCanvas.width,starCanvas.height);const centerX=starCanvas.width/2;const centerY=starCanvas.height/2;if(starPhase==='boot'){const bootAlpha=Math.min(1,phaseTimer/30);sCtx.save();sCtx.globalAlpha=bootAlpha*0.95;sCtx.fillStyle='rgba(255,255,255,0.95)';sCtx.fillRect(0,centerY-2,starCanvas.width,4);sCtx.shadowBlur=30;sCtx.shadowColor='rgba(130,255,214,0.8)';sCtx.fillRect(centerX-110,centerY-5,220,10);sCtx.restore();return}sCtx.save();sCtx.globalAlpha=.22;sCtx.fillStyle='rgba(12,24,19,0.2)';for(let y=0;y<starCanvas.height;y+=4)sCtx.fillRect(0,y,starCanvas.width,1);sCtx.restore();if(starPhase==='scan'||starPhase==='lock'){const sweepY=centerY-starCanvas.height*.28+((phaseTimer%140)/140)*starCanvas.height*.56;sCtx.save();sCtx.fillStyle='rgba(140,255,214,0.08)';sCtx.fillRect(0,sweepY-10,starCanvas.width,20);sCtx.fillStyle='rgba(255,255,255,0.05)';sCtx.fillRect(0,sweepY-1,starCanvas.width,2);sCtx.restore()}textStars.forEach(s=>{if(s.opacity<=0)return;const flicker=0.76+0.24*Math.sin(s.twinkle*1.3+crtIntroPulse);const o=s.opacity*flicker;const offsetX=starPhase==='scan'?Math.sin(crtIntroPulse+s.ty*0.03)*s.glitch:0;sCtx.save();sCtx.globalAlpha=o;sCtx.translate(offsetX,0);sCtx.fillStyle='rgba(214,255,241,0.88)';sCtx.beginPath();sCtx.arc(s.x,s.y,s.size*0.5,0,Math.PI*2);sCtx.fill();sCtx.beginPath();sCtx.arc(s.x,s.y,s.size*1.9,0,Math.PI*2);sCtx.fillStyle=`rgba(84,255,198,${o*0.14})`;sCtx.fill();sCtx.fillStyle=`rgba(255,110,110,${o*0.12})`;sCtx.fillRect(s.x-s.size*0.3,s.y-s.size*0.18,s.size*0.16,s.size*0.36);sCtx.fillStyle=`rgba(110,196,255,${o*0.12})`;sCtx.fillRect(s.x+s.size*0.16,s.y-s.size*0.18,s.size*0.16,s.size*0.36);sCtx.restore()});if(starPhase==='lock'){sCtx.save();sCtx.globalAlpha=0.18+Math.sin(crtIntroPulse*1.8)*0.04;sCtx.strokeStyle='rgba(184,255,228,0.34)';sCtx.lineWidth=1.2;sCtx.strokeRect(centerX-230,centerY-86,460,172);sCtx.restore();}}
 const snowCanvas=document.getElementById('snow-canvas');const snowCtx=snowCanvas.getContext('2d');let snowFlicker=0;
 const downloadBtn=document.getElementById('download-btn');
 const downloadScreen=document.getElementById('download-screen');
@@ -42,7 +42,7 @@ const pongStart=document.getElementById('pong-start');
 let downloadUnlocked=false;let currentGameStage=1;
 let shellSecretBox=null;let shellLocked=true;let shellShuffling=false;let shellShuffleTimer=null;
 let snakeGame=null;let pongGame=null;let audioCtx=null;let lastFrame=0;
-let downloadTriggered=false;let iconCycleStarted=false;let iconSpawnTimer=null;
+let downloadTriggered=false;let iconCycleStarted=false;
 const recoveredZipPath='resources/src/recoverd_file.zip';
 const iconGroups=[
   ['resources/icons/1/1.png','resources/icons/1/2.png','resources/icons/1/3.png'],
@@ -125,8 +125,8 @@ function handleStageStart(stage){stageIntroPanels.forEach(panel=>panel.classList
 function setGameStage(stage){currentGameStage=Math.max(1,Math.min(3,stage));gameStages.forEach(panel=>panel.classList.toggle('active',Number(panel.dataset.stage)===currentGameStage));gameProgressSteps.forEach(step=>{const n=Number(step.dataset.step);step.classList.toggle('active',n===currentGameStage);step.classList.toggle('done',n<currentGameStage||downloadUnlocked)});stageIntroPanels.forEach(panel=>panel.classList.toggle('active',Number(panel.dataset.intro)===currentGameStage));shellGame.classList.remove('active');snakePanel.classList.remove('active');pongPanel.classList.remove('active');gameResult.textContent=downloadUnlocked?'服务器已恢复，下载功能已解锁。':`当前进行到第 ${currentGameStage} / 3 个步骤。`;if(currentGameStage===1)resetShellGame();if(currentGameStage===2)resetSnakeGame();if(currentGameStage===3)resetPongGame();}
 function openGameModal(){gameModal.classList.add('visible');gameModal.setAttribute('aria-hidden','false');setGameStage(currentGameStage)}
 function closeGameModal(){gameModal.classList.remove('visible');gameModal.setAttribute('aria-hidden','true')}
-function unlockDownload(){downloadUnlocked=true;downloadBtn.classList.remove('locked');downloadScreen.classList.remove('locked');downloadLabel.textContent='CLICK HERE TO DOWNLOAD';setGameStage(3);gameResult.textContent='服务器已恢复，下载功能已解锁。';closeGameModalWithPoweroff()}
-function initializeDownloadScreen(){downloadUnlocked=true;downloadBtn.classList.remove('locked');downloadScreen.classList.remove('locked');downloadLabel.textContent='CLICK HERE TO DOWNLOAD';if(sectionDesc)sectionDesc.textContent='点击屏幕下载已恢复的文件';}
+function unlockDownload(){downloadUnlocked=true;currentGameStage=3;downloadBtn.classList.remove('locked');downloadScreen.classList.remove('locked');downloadLabel.textContent='CLICK HERE TO DOWNLOAD';gameProgressSteps.forEach(step=>step.classList.add('done'));gameResult.textContent='服务器已恢复，下载功能已解锁。';requestAnimationFrame(()=>requestAnimationFrame(()=>closeGameModalWithPoweroff()))}
+function initializeDownloadScreen(){downloadUnlocked=false;downloadTriggered=false;downloadBtn.classList.add('locked');downloadScreen.classList.add('locked');downloadScreen.classList.remove('downloaded');downloadLabel.removeAttribute('aria-hidden');downloadLabel.textContent='SERVER DISCONNECT';if(sectionDesc)sectionDesc.textContent='点击下方按钮获取文件';if(iconStream)iconStream.replaceChildren();}
 function triggerRecoveredFileDownload(){
   const link=document.createElement('a');
   link.href=recoveredZipPath;
@@ -139,22 +139,38 @@ function getIconSpawnStyle(groupIndex,indexInGroup){
   const rect=downloadScreen.getBoundingClientRect();
   const width=Math.max(rect.width,480);
   const height=Math.max(rect.height,260);
-  const size=groupIndex===3?84+Math.random()*34:62+Math.random()*32;
+  const size=groupIndex===3?88+Math.random()*30:64+Math.random()*28;
   const laneBias=(indexInGroup+1)/(iconGroups[groupIndex].length+1);
-  const fromLeft=Math.random()>0.45;
-  const startX=fromLeft?-size-24:width+24;
-  const startY=Math.max(16,Math.min(height-size-16,height*(0.18+laneBias*0.54)+(Math.random()*32-16)));
-  const driftX=(fromLeft?1:-1)*(width+size*2);
-  const driftY=(Math.random()*110-55)+(groupIndex-1.5)*12;
+  const motionTypes=['motion-horizontal','motion-rise','motion-drop'];
+  const motionClass=motionTypes[Math.floor(Math.random()*motionTypes.length)];
+  let startX=0;let startY=0;let driftX=0;let driftY=0;
+  if(motionClass==='motion-horizontal'){
+    const fromLeft=Math.random()>0.5;
+    startX=fromLeft?-size-24:width+24;
+    startY=Math.max(18,Math.min(height-size-18,height*(0.16+laneBias*0.56)+(Math.random()*42-21)));
+    driftX=(fromLeft?1:-1)*(width+size*2);
+    driftY=(Math.random()*120-60)+(groupIndex-1.5)*15;
+  }else if(motionClass==='motion-rise'){
+    startX=Math.max(18,Math.min(width-size-18,width*(0.12+laneBias*0.62)+(Math.random()*52-26)));
+    startY=height+size+16;
+    driftX=(Math.random()*180-90)+(groupIndex-1.5)*18;
+    driftY=-(height+size*1.8+Math.random()*70);
+  }else{
+    startX=Math.max(18,Math.min(width-size-18,width*(0.18+laneBias*0.56)+(Math.random()*48-24)));
+    startY=-size-20;
+    driftX=(Math.random()*160-80)+(groupIndex-1.5)*12;
+    driftY=height+size*1.8+Math.random()*70;
+  }
   return{
+    motionClass,
     size:`${size}px`,
     startX:`${startX}px`,
     startY:`${startY}px`,
     driftX:`${driftX}px`,
     driftY:`${driftY}px`,
-    duration:`${8.8+Math.random()*3.4}s`,
+    duration:`${10.5+Math.random()*3.8}s`,
     tilt:`${Math.random()*18-9}deg`,
-    opacity:`${0.68+Math.random()*0.2}`
+    opacity:`${0.74+Math.random()*0.16}`
   };
 }
 function spawnFloatingIcon(src,groupIndex,indexInGroup){
@@ -163,7 +179,7 @@ function spawnFloatingIcon(src,groupIndex,indexInGroup){
   const style=getIconSpawnStyle(groupIndex,indexInGroup);
   icon.src=src;
   icon.alt='';
-  icon.className=`floating-icon group-${groupIndex+1}`;
+  icon.className=`floating-icon group-${groupIndex+1} ${style.motionClass}`;
   icon.style.setProperty('--icon-size',style.size);
   icon.style.setProperty('--start-x',style.startX);
   icon.style.setProperty('--start-y',style.startY);
@@ -174,32 +190,36 @@ function spawnFloatingIcon(src,groupIndex,indexInGroup){
   icon.style.setProperty('--icon-opacity',style.opacity);
   iconStream.appendChild(icon);
   icon.addEventListener('animationend',()=>icon.remove(),{once:true});
+  return parseFloat(style.duration)*1000;
 }
 async function playIconCycle(){
   if(iconCycleStarted)return;
   iconCycleStarted=true;
+  const perIconDelay=1180;
   while(iconCycleStarted){
     for(let groupIndex=0;groupIndex<iconGroups.length;groupIndex++){
       const group=iconGroups[groupIndex];
+      let groupExitWait=0;
       for(let i=0;i<group.length;i++){
-        spawnFloatingIcon(group[i],groupIndex,i);
-        await wait(780);
+        const lifetime=spawnFloatingIcon(group[i],groupIndex,i)||0;
+        groupExitWait=Math.max(groupExitWait,i*perIconDelay+lifetime);
+        if(i<group.length-1)await wait(perIconDelay);
       }
-      await wait(groupIndex===iconGroups.length-1?2600:1400);
+      await wait(groupExitWait+(groupIndex===iconGroups.length-1?3600:1800));
     }
-    await wait(2100);
+    await wait(4200);
   }
 }
 function activateDownloadedScreen(){
   downloadScreen.classList.add('downloaded');
   downloadLabel.setAttribute('aria-hidden','true');
   if(sectionDesc)sectionDesc.textContent='文件已恢复，屏幕正在解析资源轨迹';
-  if(!iconCycleStarted)playIconCycle();
+  if(!iconCycleStarted)setTimeout(()=>{if(!iconCycleStarted)playIconCycle();},2600);
 }
 function drawSnow(){const w=snowCanvas.width;const h=snowCanvas.height;if(w===0||h===0)return;const imgData=snowCtx.createImageData(w,h);const d=imgData.data;snowFlicker++;const locked=downloadScreen.classList.contains('locked');const burst=Math.random()<(locked?0.06:0.03);const baseAlpha=locked?(110+Math.random()*70):(burst?80+Math.random()*60:20+Math.random()*15);for(let i=0;i<d.length;i+=4){const v=Math.random()*255;const mono=locked?(Math.random()>0.5?235:18):v;d[i]=locked?mono:v*0.7;d[i+1]=locked?mono:v*0.9+10;d[i+2]=locked?mono:v*0.7;d[i+3]=Math.random()*baseAlpha}if(burst){const bandY=Math.floor(Math.random()*h);const bandH=3+Math.floor(Math.random()*8);for(let y=bandY;y<Math.min(bandY+bandH,h);y++){for(let x=0;x<w;x++){const idx=(y*w+x)*4;const shade=locked?(Math.random()>0.5?255:0):(180+Math.random()*75);d[idx]=shade;d[idx+1]=locked?shade:(200+Math.random()*55);d[idx+2]=shade;d[idx+3]=60+Math.random()*120}}}snowCtx.putImageData(imgData,0,0);if(locked){snowCtx.fillStyle='rgba(255,255,255,0.08)';for(let y=0;y<h;y+=3)snowCtx.fillRect(0,y,w,1);snowCtx.fillStyle='rgba(255,255,255,0.12)';snowCtx.fillRect(0,Math.random()*h,w,2)}}
 function animate(ts){const delta=lastFrame?Math.min(40,ts-lastFrame):16;lastFrame=ts;ctx.clearRect(0,0,canvas.width,canvas.height);particles.forEach(p=>{p.update();p.draw()});updateStarText();drawStarText();drawSnow();updateSnake(delta);drawSnake();updatePong(delta);drawPong();requestAnimationFrame(animate)}
 animate();
-downloadBtn.addEventListener('click',()=>{if(!downloadUnlocked)return;const toast=document.getElementById('download-toast');if(!downloadTriggered){downloadTriggered=true;triggerRecoveredFileDownload();toast.textContent='\u2713 \u6587\u4ef6\u5df2\u5f00\u59cb\u4e0b\u8f7d';toast.classList.add('visible');setTimeout(()=>activateDownloadedScreen(),500);setTimeout(()=>{toast.textContent='\u2713 \u8d44\u6e90\u8f68\u8ff9\u5df2\u5c55\u5f00';},1800);setTimeout(()=>{toast.classList.remove('visible')},4200);return;}triggerRecoveredFileDownload();toast.textContent='\u2713 \u91cd\u65b0\u4e0b\u8f7d\u5df2\u5f00\u59cb';toast.classList.add('visible');setTimeout(()=>toast.classList.remove('visible'),2400)});
+downloadBtn.addEventListener('click',()=>{if(!downloadUnlocked){openGameModal();return;}if(downloadTriggered)return;const toast=document.getElementById('download-toast');downloadTriggered=true;triggerRecoveredFileDownload();toast.textContent='\u2713 \u6587\u4ef6\u5df2\u5f00\u59cb\u4e0b\u8f7d';toast.classList.add('visible');setTimeout(()=>activateDownloadedScreen(),700);setTimeout(()=>{toast.textContent='\u2713 CRT \u8d44\u6e90\u8f68\u8ff9\u626b\u63cf\u4e2d';},2500);setTimeout(()=>{toast.classList.remove('visible')},4800)});
 gameClose.addEventListener('click',closeGameModal);
 gameModal.addEventListener('click',e=>{if(e.target===gameModal)closeGameModal()});
 stageStartButtons.forEach(btn=>btn.addEventListener('click',()=>handleStageStart(Number(btn.dataset.startStage))));
