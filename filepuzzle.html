@@ -14,10 +14,11 @@
   <div class="ambient ambient-2"></div>
   <div class="vignette"></div>
   <canvas id="star-canvas"></canvas>
-  <div class="shared-top-brand" aria-hidden="true">
+  <button class="shared-top-brand hidden-logo-trigger" id="hidden-logo-trigger" type="button" aria-hidden="true" aria-label="隐藏提示">
     <canvas class="shared-top-brand-canvas"></canvas>
     <img class="shared-top-brand-logo" src="resources/logo.png" alt="">
-  </div>
+  </button>
+  <div class="logo-hint-toast" id="logo-hint-toast" aria-live="polite"></div>
   <div class="main-content" id="main-content">
     <div class="download-section">
       <h2 class="section-title">Secret File</h2>

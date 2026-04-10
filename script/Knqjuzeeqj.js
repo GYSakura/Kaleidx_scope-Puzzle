@@ -17,6 +17,8 @@ const downloadBtn=document.getElementById('download-btn');
 const downloadScreen=document.getElementById('download-screen');
 const downloadLabel=document.getElementById('download-label');
 const iconStream=document.getElementById('icon-stream');
+const hiddenLogoTrigger=document.getElementById('hidden-logo-trigger');
+const logoHintToast=document.getElementById('logo-hint-toast');
 const gameModal=document.getElementById('game-modal');
 const gameClose=document.getElementById('game-close');
 const gameResult=document.getElementById('game-result');
@@ -43,6 +45,7 @@ let downloadUnlocked=false;let currentGameStage=1;
 let shellSecretBox=null;let shellLocked=true;let shellShuffling=false;let shellShuffleTimer=null;
 let snakeGame=null;let pongGame=null;let audioCtx=null;let lastFrame=0;
 let downloadTriggered=false;let iconCycleStarted=false;
+let logoHintTimer=null;
 const recoveredZipPath='resources/src/recoverd_file.zip';
 const iconGroups=[
   ['resources/icons/1/1.png','resources/icons/1/2.png','resources/icons/1/3.png'],
@@ -126,7 +129,10 @@ function setGameStage(stage){currentGameStage=Math.max(1,Math.min(3,stage));game
 function openGameModal(){gameModal.classList.add('visible');gameModal.setAttribute('aria-hidden','false');setGameStage(currentGameStage)}
 function closeGameModal(){gameModal.classList.remove('visible');gameModal.setAttribute('aria-hidden','true')}
 function unlockDownload(){downloadUnlocked=true;currentGameStage=3;downloadBtn.classList.remove('locked');downloadScreen.classList.remove('locked');downloadLabel.textContent='CLICK HERE TO DOWNLOAD';gameProgressSteps.forEach(step=>step.classList.add('done'));gameResult.textContent='服务器已恢复，下载功能已解锁。';requestAnimationFrame(()=>requestAnimationFrame(()=>closeGameModalWithPoweroff()))}
-function initializeDownloadScreen(){downloadUnlocked=false;downloadTriggered=false;downloadBtn.classList.add('locked');downloadScreen.classList.add('locked');downloadScreen.classList.remove('downloaded');downloadLabel.removeAttribute('aria-hidden');downloadLabel.textContent='SERVER DISCONNECT';if(sectionDesc)sectionDesc.textContent='点击下方按钮获取文件';if(iconStream)iconStream.replaceChildren();}
+function hideLogoHintToast(){if(!logoHintToast)return;logoHintToast.classList.remove('visible')}
+function showLogoHintToast(){if(!logoHintToast)return;logoHintToast.textContent='P3 is in youtu.be/';logoHintToast.classList.add('visible');clearTimeout(logoHintTimer);logoHintTimer=setTimeout(()=>hideLogoHintToast(),3200)}
+function setLogoTriggerUnlocked(unlocked){if(!hiddenLogoTrigger)return;hiddenLogoTrigger.classList.toggle('is-unlocked',unlocked);hiddenLogoTrigger.setAttribute('aria-hidden',unlocked?'false':'true')}
+function initializeDownloadScreen(){downloadUnlocked=false;downloadTriggered=false;downloadBtn.classList.add('locked');downloadScreen.classList.add('locked');downloadScreen.classList.remove('downloaded');downloadLabel.removeAttribute('aria-hidden');downloadLabel.textContent='SERVER DISCONNECT';if(sectionDesc)sectionDesc.textContent='点击下方按钮获取文件';if(iconStream)iconStream.replaceChildren();setLogoTriggerUnlocked(false);hideLogoHintToast()}
 function triggerRecoveredFileDownload(){
   const link=document.createElement('a');
   link.href=recoveredZipPath;
@@ -214,6 +220,7 @@ function activateDownloadedScreen(){
   downloadScreen.classList.add('downloaded');
   downloadLabel.setAttribute('aria-hidden','true');
   if(sectionDesc)sectionDesc.textContent='文件已恢复，屏幕正在解析资源轨迹';
+  setLogoTriggerUnlocked(true);
   if(!iconCycleStarted)setTimeout(()=>{if(!iconCycleStarted)playIconCycle();},2600);
 }
 function drawSnow(){const w=snowCanvas.width;const h=snowCanvas.height;if(w===0||h===0)return;const imgData=snowCtx.createImageData(w,h);const d=imgData.data;snowFlicker++;const locked=downloadScreen.classList.contains('locked');const burst=Math.random()<(locked?0.06:0.03);const baseAlpha=locked?(110+Math.random()*70):(burst?80+Math.random()*60:20+Math.random()*15);for(let i=0;i<d.length;i+=4){const v=Math.random()*255;const mono=locked?(Math.random()>0.5?235:18):v;d[i]=locked?mono:v*0.7;d[i+1]=locked?mono:v*0.9+10;d[i+2]=locked?mono:v*0.7;d[i+3]=Math.random()*baseAlpha}if(burst){const bandY=Math.floor(Math.random()*h);const bandH=3+Math.floor(Math.random()*8);for(let y=bandY;y<Math.min(bandY+bandH,h);y++){for(let x=0;x<w;x++){const idx=(y*w+x)*4;const shade=locked?(Math.random()>0.5?255:0):(180+Math.random()*75);d[idx]=shade;d[idx+1]=locked?shade:(200+Math.random()*55);d[idx+2]=shade;d[idx+3]=60+Math.random()*120}}}snowCtx.putImageData(imgData,0,0);if(locked){snowCtx.fillStyle='rgba(255,255,255,0.08)';for(let y=0;y<h;y+=3)snowCtx.fillRect(0,y,w,1);snowCtx.fillStyle='rgba(255,255,255,0.12)';snowCtx.fillRect(0,Math.random()*h,w,2)}}
@@ -235,4 +242,5 @@ document.addEventListener('selectstart',e=>e.preventDefault());
 document.addEventListener('copy',e=>e.preventDefault());
 document.addEventListener('cut',e=>e.preventDefault());
 document.addEventListener('dragstart',e=>e.preventDefault());
+if(hiddenLogoTrigger)hiddenLogoTrigger.addEventListener('click',()=>{if(!downloadTriggered)return;showLogoHintToast()});
 initializeDownloadScreen();resetShellGame();resetSnakeGame();resetPongGame();

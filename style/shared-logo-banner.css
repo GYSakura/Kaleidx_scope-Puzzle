@@ -11,6 +11,9 @@
   z-index: 40;
   opacity: 0;
   animation: shared-brand-fade-in 1.2s ease-out 0.2s forwards;
+  background: transparent;
+  border: none;
+  padding: 0;
 }
 
 .shared-top-brand::after {
@@ -42,6 +45,54 @@
   -webkit-user-drag: none;
 }
 
+.hidden-logo-trigger {
+  cursor: default;
+}
+
+.hidden-logo-trigger.is-unlocked {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.hidden-logo-trigger.is-unlocked .shared-top-brand-logo {
+  filter: drop-shadow(0 0 18px rgba(155, 109, 255, 0.52)) drop-shadow(0 0 36px rgba(109, 139, 255, 0.22)) drop-shadow(0 0 10px rgba(255, 255, 255, 0.16));
+}
+
+.hidden-logo-trigger.is-unlocked:hover .shared-top-brand-logo,
+.hidden-logo-trigger.is-unlocked:focus-visible .shared-top-brand-logo {
+  filter: drop-shadow(0 0 22px rgba(196, 160, 255, 0.72)) drop-shadow(0 0 46px rgba(109, 139, 255, 0.3)) drop-shadow(0 0 14px rgba(255, 255, 255, 0.24));
+}
+
+.hidden-logo-trigger:focus-visible {
+  outline: none;
+}
+
+.logo-hint-toast {
+  position: fixed;
+  top: 128px;
+  left: 50%;
+  z-index: 41;
+  padding: 10px 18px;
+  border: 1px solid rgba(180, 225, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(8, 16, 26, 0.76);
+  color: rgba(216, 248, 255, 0.9);
+  font-family: 'Courier New', monospace;
+  font-size: clamp(0.72rem, 1.3vw, 0.9rem);
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 12px rgba(130, 230, 255, 0.18);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  transform: translate(-50%, -10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.logo-hint-toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
 @keyframes shared-brand-fade-in {
   from {
     opacity: 0;
@@ -69,5 +120,11 @@
   .shared-top-brand {
     top: 12px;
     width: min(42vw, 180px);
+  }
+
+  .logo-hint-toast {
+    top: 104px;
+    max-width: calc(100vw - 28px);
+    text-align: center;
   }
 }
